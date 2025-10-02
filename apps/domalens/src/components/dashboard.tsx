@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Card } from "@/src/components/ui/card"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
@@ -9,13 +8,9 @@ import { Avatar, AvatarFallback } from "@/src/components/ui/avatar"
 import { GL } from "./gl"
 import {
     TrendingUp,
-    Calendar,
     Search,
     Bell,
     Settings,
-    Plus,
-    Phone,
-    Mail,
     Filter,
     Download,
     BarChart3,
@@ -24,8 +19,6 @@ import {
     LogOut,
     HelpCircle,
     ChevronRight,
-    X,
-    ChevronLeft,
 } from "lucide-react"
 import {
     Home,
@@ -48,8 +41,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { Leva } from "leva"
 
 export function CRMDashboard() {
-    const [showLeft, setShowLeft] = useState(true)
-    const [showRight, setShowRight] = useState(true)
+    // Left sidebar is now always visible and non-collapsible
 
     const navSections = [
         {
@@ -109,41 +101,9 @@ export function CRMDashboard() {
             <GL hovering={true} />
             <Leva hidden />
 
-            {!showLeft && (
-                <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label="Open left sidebar"
-                    onClick={() => setShowLeft(true)}
-                    className="fixed top-6 left-6 z-20 text-muted-foreground hover:text-foreground hover:bg-white/10 backdrop-blur-xl border border-border/50 rounded-full"
-                >
-                    <ChevronRight className="h-5 w-5" />
-                </Button>
-            )}
-            {!showRight && (
-                <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label="Open right sidebar"
-                    onClick={() => setShowRight(true)}
-                    className="fixed top-6 right-6 z-20 text-muted-foreground hover:text-foreground hover:bg-white/10 backdrop-blur-xl border border-border/50 rounded-full"
-                >
-                    <ChevronLeft className="h-5 w-5" />
-                </Button>
-            )}
 
             <div className="relative z-10 p-6 grid grid-cols-12 gap-6 h-screen">
-                {showLeft && (
-                    <Card className="col-span-2 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6 pb-6 h-fit flex flex-col relative">
-                        <Button
-                            size="icon"
-                            variant="ghost"
-                            aria-label="Close left sidebar"
-                            onClick={() => setShowLeft(false)}
-                            className="absolute top-3 right-3 text-muted-foreground hover:text-foreground hover:bg-white/10"
-                        >
-                            <X className="h-4 w-4" />
-                        </Button>
+                <Card className="col-span-2 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6 pb-6 h-screen flex flex-col relative overflow-y-auto scrollbar-hide">
                         <div className="space-y-8">
                             <div className="text-center">
                                 <h1 className="text-2xl font-bold text-foreground font-sentient">DomaLens</h1>
@@ -209,11 +169,9 @@ export function CRMDashboard() {
                             </div>
                         </div>
                     </Card>
-                )}
 
                 <div
-                    className={`${showLeft && showRight ? "col-span-8" : showLeft || showRight ? "col-span-10" : "col-span-12"
-                        } space-y-6 h-screen overflow-y-auto scrollbar-hide`}
+                    className="col-span-10 space-y-6 h-screen overflow-y-auto scrollbar-hide"
                 >
                     <Card className="backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
                         <div className="flex items-center justify-between">
@@ -432,113 +390,7 @@ export function CRMDashboard() {
                             </div>
                         </Card>
                     </div>
-
-
                 </div>
-
-                {showRight && (
-                    <Card className="col-span-2 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6 pb-6 h-fit relative">
-                        <Button
-                            size="icon"
-                            variant="ghost"
-                            aria-label="Close right sidebar"
-                            onClick={() => setShowRight(false)}
-                            className="absolute top-3 right-3 text-muted-foreground hover:text-foreground hover:bg-white/10"
-                        >
-                            <X className="h-4 w-4" />
-                        </Button>
-                        <div className="space-y-6">
-                            <div>
-                                <h3 className="text-lg font-semibold text-foreground mb-4">Quick Actions ⚡</h3>
-                                <div className="space-y-1">
-                                    {[
-                                        { icon: Phone, label: "Schedule Call" },
-                                        { icon: Mail, label: "Send Email" },
-                                        { icon: Calendar, label: "Book Meeting" },
-                                        { icon: Plus, label: "Add Note" },
-                                    ].map((action, index) => (
-                                        <Button
-                                            key={index}
-                                            variant="ghost"
-                                            size="sm"
-                                            className="w-full justify-start text-muted-foreground hover:bg-white/10 hover:text-foreground transition-all duration-300 ease-out hover:scale-[1.02] h-9 px-3"
-                                        >
-                                            <action.icon className="mr-3 h-4 w-4" />
-                                            {action.label}
-                                        </Button>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <Card className="backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-4">
-                                <div className="text-center space-y-3">
-                                    <div className="text-2xl">🤖</div>
-                                    <div>
-                                        <h4 className="text-foreground font-semibold">Talk to our new AI</h4>
-                                        <p className="text-muted-foreground text-sm">Xperia</p>
-                                    </div>
-                                    <Button
-                                        size="sm"
-                                        className="w-full bg-primary/20 hover:bg-primary/30 border border-primary/30 hover:border-primary/40 text-primary transition-all duration-300 ease-out hover:scale-[1.02]"
-                                    >
-                                        Start Chat
-                                    </Button>
-                                </div>
-                            </Card>
-
-                            <div>
-                                <h3 className="text-lg font-semibold text-foreground mb-4">Recent Activity 📈</h3>
-                                <div className="space-y-3">
-                                    {[
-                                        { action: "New contact added", time: "2 min ago", type: "success" },
-                                        { action: "Deal closed", time: "1 hour ago", type: "success" },
-                                        { action: "Meeting scheduled", time: "3 hours ago", type: "info" },
-                                        { action: "Email sent", time: "5 hours ago", type: "default" },
-                                    ].map((activity, index) => (
-                                        <div key={index} className="flex items-center space-x-3 p-3 bg-white/5 rounded-xl">
-                                            <div
-                                                className={`w-2 h-2 rounded-full ${activity.type === "success"
-                                                        ? "bg-green-400"
-                                                        : activity.type === "info"
-                                                            ? "bg-blue-400"
-                                                            : "bg-muted-foreground"
-                                                    }`}
-                                            />
-                                            <div className="flex-1">
-                                                <p className="text-sm text-foreground">{activity.action}</p>
-                                                <p className="text-xs text-muted-foreground">{activity.time}</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div>
-                                <h3 className="text-lg font-semibold text-foreground mb-4">Top Performers 🏆</h3>
-                                <div className="space-y-3">
-                                    {[
-                                        { name: "Alex Smith", deals: 12, avatar: "AS" },
-                                        { name: "Maria Garcia", deals: 9, avatar: "MG" },
-                                        { name: "John Doe", deals: 7, avatar: "JD" },
-                                    ].map((performer, index) => (
-                                        <div key={index} className="flex items-center justify-between p-3 bg-white/5 rounded-xl">
-                                            <div className="flex items-center space-x-3">
-                                                <Avatar className="h-8 w-8">
-                                                    <AvatarFallback className="bg-white/10 text-foreground text-xs">{performer.avatar}</AvatarFallback>
-                                                </Avatar>
-                                                <div>
-                                                    <p className="text-sm font-medium text-foreground">{performer.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{performer.deals} deals</p>
-                                                </div>
-                                            </div>
-                                            <Badge className="bg-white/10 text-foreground border-border/50">#{index + 1}</Badge>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </Card>
-                )}
             </div>
         </div>
     )
