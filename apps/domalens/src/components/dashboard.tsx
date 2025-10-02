@@ -216,64 +216,54 @@ export function CRMDashboard() {
                         </div>
                     </Card>
 
-                    <div className="grid grid-cols-12 gap-6">
-                        <Card className="col-span-12 md:col-span-4 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-muted-foreground text-sm">Portfolio Value</p>
-                                    <p className="text-3xl font-bold text-foreground">$1,284,530</p>
-                                    <p className="text-green-400 text-sm mt-1">+3.7% today</p>
+                    <div className="grid grid-cols-12 gap-6 mb-6">
+                        <Card className="col-span-12 lg:col-span-3 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                            <div className="text-center">
+                                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/20 border border-primary/30 mx-auto mb-4">
+                                    <Briefcase className="h-6 w-6 text-primary" />
                                 </div>
-                                <Briefcase className="h-8 w-8 text-primary" />
+                                <h3 className="text-2xl font-bold text-foreground mb-1">$1,284,530</h3>
+                                <p className="text-muted-foreground text-sm mb-2">Total Portfolio Value</p>
+                                <p className="text-green-400 text-sm font-medium">+3.7% today</p>
                             </div>
                         </Card>
 
-                        <Card className="col-span-12 md:col-span-8 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-foreground">AI Valuation vs Market Price</h3>
-                                <Button size="sm" variant="ghost" className="text-muted-foreground hover:bg-white/10">
-                                    <Settings className="h-4 w-4" />
-                                </Button>
-                            </div>
-                            <div className="space-y-4">
-                                {[
-                                    { name: "alpha.io", ai: 92000, market: 87000 },
-                                    { name: "brand.xyz", ai: 76000, market: 81500 },
-                                    { name: "quantum.dev", ai: 135000, market: 128000 },
-                                    { name: "meta.app", ai: 54000, market: 49000 },
-                                ].map((row, i) => {
-                                    const max = Math.max(row.ai, row.market)
-                                    const aiPct = (row.ai / max) * 100
-                                    const marketPct = (row.market / max) * 100
-                                    return (
-                                        <div key={i} className="space-y-2">
-                                            <div className="flex justify-between text-sm text-muted-foreground">
-                                                <span className="truncate">{row.name}</span>
-                                                <span className="text-muted-foreground/70">
-                                                    AI ${row.ai.toLocaleString()} • MKT ${row.market.toLocaleString()}
-                                                </span>
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-2">
-                                                <div className="w-full bg-white/5 rounded-full h-3">
-                                                    <div
-                                                        className="bg-gradient-to-r from-primary to-accent h-3 rounded-full"
-                                                        style={{ width: `${aiPct}%` }}
-                                                    />
-                                                </div>
-                                                <div className="w-full bg-white/5 rounded-full h-3">
-                                                    <div
-                                                        className="bg-gradient-to-r from-chart-2 to-chart-3 h-3 rounded-full"
-                                                        style={{ width: `${marketPct}%` }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )
-                                })}
+                        <Card className="col-span-12 lg:col-span-3 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                            <div className="text-center">
+                                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-accent/20 border border-accent/30 mx-auto mb-4">
+                                    <TrendingUp className="h-6 w-6 text-accent" />
+                                </div>
+                                <h3 className="text-2xl font-bold text-foreground mb-1">24</h3>
+                                <p className="text-muted-foreground text-sm mb-2">Active Domains</p>
+                                <p className="text-blue-400 text-sm font-medium">+2 this week</p>
                             </div>
                         </Card>
 
-                        <Card className="col-span-12 md:col-span-7 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                        <Card className="col-span-12 lg:col-span-3 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                            <div className="text-center">
+                                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-green-500/20 border border-green-500/30 mx-auto mb-4">
+                                    <ArrowUp className="h-6 w-6 text-green-500" />
+                                </div>
+                                <h3 className="text-2xl font-bold text-foreground mb-1">+12.4%</h3>
+                                <p className="text-muted-foreground text-sm mb-2">Best Performer</p>
+                                <p className="text-green-400 text-sm font-medium">alpha.io</p>
+                            </div>
+                        </Card>
+
+                        <Card className="col-span-12 lg:col-span-3 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                            <div className="text-center">
+                                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 mx-auto mb-4">
+                                    <BarChart3 className="h-6 w-6 text-purple-500" />
+                                </div>
+                                <h3 className="text-2xl font-bold text-foreground mb-1">$1.2M</h3>
+                                <p className="text-muted-foreground text-sm mb-2">7d Volume</p>
+                                <p className="text-purple-400 text-sm font-medium">+8.3% vs last week</p>
+                            </div>
+                        </Card>
+                    </div>
+
+                    <div className="grid grid-cols-12 gap-6">
+                        <Card className="col-span-12 lg:col-span-8 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-xl font-semibold text-foreground">Top Performing Domains</h3>
                                 <div className="flex gap-2">
@@ -312,81 +302,41 @@ export function CRMDashboard() {
                             </div>
                         </Card>
 
-                        <Card className="col-span-12 md:col-span-5 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-foreground">Trait Rarity Heatmap</h3>
-                                <Sparkles className="h-5 w-5 text-muted-foreground" />
-                            </div>
-                            <div className="grid grid-cols-8 gap-1">
-                                {Array.from({ length: 8 * 6 }).map((_, i) => (
-                                    <div
-                                        key={i}
-                                        className="aspect-square rounded-sm"
-                                        style={{
-                                            backgroundColor: `rgba(99, 102, 241, ${0.25 + ((i % 8) / 8) * 0.6})`,
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                            <p className="text-muted-foreground text-xs mt-3">Darker squares indicate rarer trait intersections.</p>
-                        </Card>
 
-                        <Card className="col-span-12 md:col-span-5 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-foreground">DeFi Collateral Opportunities</h3>
-                                <Banknote className="h-5 w-5 text-muted-foreground" />
-                            </div>
-                            <div className="space-y-3">
-                                {[
-                                    { name: "Aave Domains Vault", apr: "4.8%", ltv: "65%", status: "Open" },
-                                    { name: "Compound Collateral Pool", apr: "3.2%", ltv: "60%", status: "Open" },
-                                    { name: "Maker DAO Vault", apr: "5.5%", ltv: "70%", status: "Limited" },
-                                ].map((op, i) => (
-                                    <div
-                                        key={i}
-                                        className="flex items-center justify-between p-3 bg-white/5 rounded-xl border border-border/30"
-                                    >
-                                        <div>
-                                            <p className="text-foreground font-medium text-sm">{op.name}</p>
-                                            <p className="text-muted-foreground text-xs">
-                                                APR {op.apr} • LTV {op.ltv}
-                                            </p>
-                                        </div>
-                                        <Badge
-                                            className={`text-xs ${op.status === "Open"
-                                                    ? "bg-green-500/20 text-green-400 border-green-400/30"
-                                                    : "bg-yellow-500/20 text-yellow-400 border-yellow-400/30"
-                                                }`}
-                                        >
-                                            {op.status}
-                                        </Badge>
-                                    </div>
-                                ))}
-                            </div>
-                        </Card>
 
-                        <Card className="col-span-12 md:col-span-7 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                        <Card className="col-span-12 lg:col-span-4 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-foreground">Recent Sales & Trends</h3>
+                                <h3 className="text-xl font-semibold text-foreground">Recent Activity</h3>
                                 <TrendingUp className="h-5 w-5 text-muted-foreground" />
                             </div>
                             <div className="space-y-4">
                                 {[
-                                    { domain: "alpha.io", price: "$48,000", time: "2h ago", type: "sale" },
-                                    { domain: "brand.xyz", price: "$32,500", time: "6h ago", type: "sale" },
-                                    { domain: "quantum.dev", price: "$120,000", time: "1d ago", type: "sale" },
+                                    { domain: "alpha.io", price: "$48,000", time: "2h ago", type: "sale", change: "+12.4%" },
+                                    { domain: "brand.xyz", price: "$32,500", time: "6h ago", type: "sale", change: "+7.1%" },
+                                    { domain: "quantum.dev", price: "$120,000", time: "1d ago", type: "sale", change: "+9.8%" },
+                                    { domain: "meta.app", price: "$22,500", time: "2d ago", type: "sale", change: "+5.6%" },
+                                    { domain: "crypto.eth", price: "$85,000", time: "3d ago", type: "sale", change: "+15.2%" },
                                 ].map((ev, i) => (
-                                    <div key={i} className="flex items-start gap-3">
+                                    <div key={i} className="flex items-start gap-3 p-3 bg-white/5 rounded-xl border border-border/20 hover:bg-white/10 transition-colors">
                                         <div className="mt-1 w-2 h-2 rounded-full bg-green-400" />
                                         <div className="flex-1">
+                                            <div className="flex items-center justify-between mb-1">
+                                                <p className="text-foreground text-sm font-semibold">{ev.domain}</p>
+                                                <span className="text-green-400 text-xs font-medium">{ev.change}</span>
+                                            </div>
                                             <p className="text-foreground text-sm">
-                                                <span className="font-semibold">{ev.domain}</span> sold for{" "}
-                                                <span className="font-semibold">{ev.price}</span>
+                                                Sold for <span className="font-semibold">{ev.price}</span>
                                             </p>
                                             <p className="text-muted-foreground text-xs">{ev.time}</p>
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+                            <div className="mt-4 pt-4 border-t border-border/20">
+                                <Button variant="ghost" className="w-full text-muted-foreground hover:text-foreground hover:bg-white/10">
+                                    View All Activity
+                                    <ChevronRight className="ml-2 h-4 w-4" />
+                                </Button>
                             </div>
                         </Card>
                     </div>
