@@ -1,6 +1,6 @@
 {
-  "name": "doma",
-  "private": true,
+  "name": "domalens",
+  "description": "Monorepo for domalens",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
