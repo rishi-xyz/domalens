@@ -1,15 +1,15 @@
 "use client"
 
+import { useState } from "react"
+import { useChat } from '@ai-sdk/react'
 import { Card } from "@/src/components/ui/card"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Badge } from "@/src/components/ui/badge"
-import { Avatar, AvatarFallback } from "@/src/components/ui/avatar"
 import { GL } from "./gl"
 import {
     TrendingUp,
     Search,
-    Bell,
     Settings,
     Filter,
     Download,
@@ -36,62 +36,68 @@ import {
     User,
     Sliders,
     Key,
+    MessageCircle,
+    Send,
+    X,
 } from "lucide-react"
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/src/components/ui/dropdown-menu"
 import { Leva } from "leva"
 
 export function CRMDashboard() {
     // Left sidebar is now always visible and non-collapsible
+    const [isChatOpen, setIsChatOpen] = useState(false)
+    const [input, setInput] = useState('')
+    const [isLoading, setIsLoading] = useState(false)
+    const { messages, sendMessage } = useChat()
 
     const navSections = [
         {
             title: "Overview",
             items: [
                 { icon: Home, label: "Dashboard", route: "/dashboard", active: true },
-                { icon: Briefcase, label: "My Portfolio", route: "/portfolio" },
-                { icon: Star, label: "Watchlist", route: "/watchlist" },
+                { icon: Briefcase, label: "My Portfolio", route: "/portfolio", active: false },
+                { icon: Star, label: "Watchlist", route: "/watchlist", active: false },
             ],
         },
         {
             title: "Analytics",
             items: [
-                { icon: BarChart3, label: "Trait Scoring", route: "/traits" },
-                { icon: Sparkles, label: "Rarity Explorer", route: "/rarity" },
-                { icon: LineChart, label: "Trend Capture", route: "/trends" },
-                { icon: Cpu, label: "Valuation Models", route: "/valuation" },
-                { icon: Bot, label: "AI Recommendations", route: "/recommendations" },
+                { icon: BarChart3, label: "Trait Scoring", route: "/traits", active: false },
+                { icon: Sparkles, label: "Rarity Explorer", route: "/rarity", active: false },
+                { icon: LineChart, label: "Trend Capture", route: "/trends", active: false },
+                { icon: Cpu, label: "Valuation Models", route: "/valuation", active: false },
+                { icon: Bot, label: "AI Recommendations", route: "/recommendations", active: false },
             ],
         },
         {
             title: "DeFi Integrations",
             items: [
-                { icon: Banknote, label: "Lending & Collateral", route: "/defi/lending" },
-                { icon: Droplet, label: "Liquidity Pools", route: "/defi/liquidity" },
-                { icon: TrendingUp, label: "Yield Insights", route: "/defi/yield" },
+                { icon: Banknote, label: "Lending & Collateral", route: "/defi/lending", active: false },
+                { icon: Droplet, label: "Liquidity Pools", route: "/defi/liquidity", active: false },
+                { icon: TrendingUp, label: "Yield Insights", route: "/defi/yield", active: false },
             ],
         },
         {
             title: "Market",
             items: [
-                { icon: Gavel, label: "Live Auctions", route: "/market/auctions" },
-                { icon: ShoppingCart, label: "Recent Sales", route: "/market/sales" },
-                { icon: ArrowUp, label: "Top Movers", route: "/market/movers" },
+                { icon: Gavel, label: "Live Auctions", route: "/market/auctions", active: false },
+                { icon: ShoppingCart, label: "Recent Sales", route: "/market/sales", active: false },
+                { icon: ArrowUp, label: "Top Movers", route: "/market/movers", active: false },
             ],
         },
         {
             title: "Tools",
             items: [
-                { icon: Search, label: "Domain Scanner", route: "/tools/scanner" },
-                { icon: Layers, label: "Compare Domains", route: "/tools/compare" },
-                { icon: Bell, label: "Alerts & Signals", route: "/tools/alerts" },
+                { icon: Search, label: "Domain Scanner", route: "/tools/scanner", active: false },
+                { icon: Layers, label: "Compare Domains", route: "/tools/compare", active: false },
+                { icon: Search, label: "Alerts & Signals", route: "/tools/alerts", active: false },
             ],
         },
         {
             title: "Settings",
             items: [
-                { icon: User, label: "Profile", route: "/settings/profile" },
-                { icon: Sliders, label: "Preferences", route: "/settings/preferences" },
-                { icon: Key, label: "API Keys", route: "/settings/api" },
+                { icon: User, label: "Profile", route: "/settings/profile", active: false },
+                { icon: Sliders, label: "Preferences", route: "/settings/preferences", active: false },
+                { icon: Key, label: "API Keys", route: "/settings/api", active: false },
             ],
         },
     ]
@@ -193,25 +199,6 @@ export function CRMDashboard() {
                                         className="pl-10 bg-white/10 border border-white/20 rounded-xl text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:bg-white/20"
                                     />
                                 </div>
-                                <Button size="icon" variant="ghost" className="text-muted-foreground hover:bg-white/10 hover:text-foreground">
-                                    <Bell className="h-5 w-5" />
-                                </Button>
-
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="ghost" className="px-2">
-                                            <Avatar className="h-8 w-8">
-                                                <AvatarFallback className="bg-white/20 text-white text-xs">DA</AvatarFallback>
-                                            </Avatar>
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent className="bg-card/90 backdrop-blur-xl border border-border/50 text-foreground">
-                                        <DropdownMenuItem className="cursor-pointer">Profile</DropdownMenuItem>
-                                        <DropdownMenuItem className="cursor-pointer">Preferences</DropdownMenuItem>
-                                        <DropdownMenuItem className="cursor-pointer">API Keys</DropdownMenuItem>
-                                        <DropdownMenuItem className="cursor-pointer">Logout</DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
                             </div>
                         </div>
                     </Card>
@@ -342,6 +329,140 @@ export function CRMDashboard() {
                     </div>
                 </div>
             </div>
+
+            {/* AI Chat Button - Bottom Right */}
+            <Button
+                onClick={() => setIsChatOpen(true)}
+                className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-primary to-accent hover:from-primary/80 hover:to-accent/80 text-primary-foreground border-0 rounded-2xl px-6 py-4 h-auto shadow-2xl hover:shadow-primary/25 transition-all duration-300 ease-out hover:scale-105"
+            >
+                <Bot className="h-6 w-6 mr-2" />
+                <span className="font-semibold text-lg">AI</span>
+            </Button>
+
+            {/* AI Chat Modal */}
+            {isChatOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setIsChatOpen(false)} />
+                    <Card className="relative w-full max-w-2xl h-[600px] backdrop-blur-xl bg-white/10 border border-white/20 rounded-3xl flex flex-col">
+                        {/* Chat Header */}
+                        <div className="flex items-center justify-between p-6 border-b border-border/20">
+                            <div className="flex items-center gap-3">
+                                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/20 border border-primary/30">
+                                    <Bot className="h-5 w-5 text-primary" />
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-semibold text-foreground">AI Assistant</h3>
+                                    <p className="text-muted-foreground text-sm">Ask me anything about domains</p>
+                                </div>
+                            </div>
+                            <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => setIsChatOpen(false)}
+                                className="text-muted-foreground hover:bg-white/10 hover:text-foreground"
+                            >
+                                <X className="h-5 w-5" />
+                            </Button>
+                        </div>
+
+                        {/* Chat Messages */}
+                        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                            {messages.length === 0 ? (
+                                <div className="text-center text-muted-foreground">
+                                    <Bot className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                                    <p>Start a conversation with the AI assistant</p>
+                                    <p className="text-sm mt-2">Ask about domain valuations, market trends, or portfolio insights</p>
+                                </div>
+                            ) : (
+                                messages.map((message) => (
+                                    <div
+                                        key={message.id}
+                                        className={`flex gap-3 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                    >
+                                        {message.role === 'assistant' && (
+                                            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
+                                                <Bot className="h-4 w-4 text-primary" />
+                                            </div>
+                                        )}
+                                        <div
+                                            className={`max-w-[80%] p-4 rounded-2xl ${
+                                                message.role === 'user'
+                                                    ? 'bg-primary text-primary-foreground'
+                                                    : 'bg-white/10 border border-white/20 text-foreground'
+                                            }`}
+                                        >
+                                            <div className="whitespace-pre-wrap text-sm">
+                                                {message.parts.map((part, i) => {
+                                                    switch (part.type) {
+                                                        case 'text':
+                                                            return <div key={`${message.id}-${i}`}>{part.text}</div>;
+                                                        default:
+                                                            return null;
+                                                    }
+                                                })}
+                                            </div>
+                                        </div>
+                                        {message.role === 'user' && (
+                                            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center">
+                                                <User className="h-4 w-4 text-accent" />
+                                            </div>
+                                        )}
+                                    </div>
+                                ))
+                            )}
+                            {isLoading && (
+                                <div className="flex gap-3 justify-start">
+                                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center">
+                                        <Bot className="h-4 w-4 text-primary" />
+                                    </div>
+                                    <div className="bg-white/10 border border-white/20 text-foreground p-4 rounded-2xl">
+                                        <div className="flex space-x-1">
+                                            <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                            <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                            <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Chat Input */}
+                        <div className="p-6 border-t border-border/20">
+                            <form
+                                onSubmit={async (e) => {
+                                    e.preventDefault();
+                                    if (input.trim() && !isLoading) {
+                                        setIsLoading(true);
+                                        try {
+                                            await sendMessage({ text: input });
+                                            setInput('');
+                                        } finally {
+                                            setIsLoading(false);
+                                        }
+                                    }
+                                }}
+                                className="flex gap-3"
+                            >
+                                <Input
+                                    value={input}
+                                    onChange={(e) => setInput(e.target.value)}
+                                    placeholder="Ask about domains, valuations, or market trends..."
+                                    className="flex-1 bg-white/10 border border-white/20 rounded-xl text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:bg-white/20"
+                                    disabled={isLoading}
+                                />
+                                <Button
+                                    type="submit"
+                                    size="icon"
+                                    disabled={!input.trim() || isLoading}
+                                    className="bg-primary hover:bg-primary/80 text-primary-foreground border-0"
+                                >
+                                    <Send className="h-4 w-4" />
+                                </Button>
+                            </form>
+                        </div>
+                    </Card>
+                </div>
+            )}
         </div>
     )
 }

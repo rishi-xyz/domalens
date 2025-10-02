@@ -33,7 +33,7 @@ export class SubgraphService {
     `;
 
         try {
-            const data: any = await this.client.request(query, {
+            const data:any = await this.client.request(query, {
                 createdSince: sinceDate,
                 take: 50,
             });
