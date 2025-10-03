@@ -30,7 +30,15 @@ export const Pill = ({
       <span style={{ "--h": px(hypotenuse), "--hh": px(hypotenuseHalf) } as React.CSSProperties} className="absolute w-[var(--h)] bottom-[var(--hh)] left-[var(--hh)] h-[2px] bg-border rotate-45 -translate-x-1/2" />
       <span style={{ "--h": px(hypotenuse), "--hh": px(hypotenuseHalf) } as React.CSSProperties} className="absolute w-[var(--h)] bottom-[var(--hh)] right-[var(--hh)] h-[2px] bg-border -rotate-45 translate-x-1/2" />
 
-      <span className="inline-block size-2.5 rounded-full bg-primary mr-2 shadow-glow shadow-primary/50" />
+      <span className="relative inline-block size-2.5 rounded-full bg-primary mr-2 shadow-glow shadow-primary/50">
+        {/* Spark effects - blinking */}
+        <span className="absolute -top-1 -left-1 w-1 h-1 bg-red-500 rounded-full animate-bounce" style={{ animationDelay: '0s', animationDuration: '0.8s' }} />
+        <span className="absolute -top-0.5 -right-1 w-0.5 h-0.5 bg-orange-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s', animationDuration: '0.6s' }} />
+        <span className="absolute -bottom-1 -left-0.5 w-0.5 h-0.5 bg-red-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s', animationDuration: '0.7s' }} />
+        <span className="absolute -bottom-0.5 -right-0.5 w-1 h-1 bg-orange-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s', animationDuration: '0.9s' }} />
+        <span className="absolute top-0.5 -left-2 w-0.5 h-0.5 bg-red-300 rounded-full animate-bounce" style={{ animationDelay: '0.3s', animationDuration: '0.5s' }} />
+        <span className="absolute -top-0.5 right-0.5 w-0.5 h-0.5 bg-orange-300 rounded-full animate-bounce" style={{ animationDelay: '0.5s', animationDuration: '0.8s' }} />
+      </span>
 
       {children}
     </div>

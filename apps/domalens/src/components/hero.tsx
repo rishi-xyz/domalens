@@ -9,10 +9,10 @@ import { useState } from "react";
 export function Hero() {
   const [hovering, setHovering] = useState(false);
   return (
-    <div className="flex flex-col h-svh justify-between">
+    <div className="flex flex-col h-svh justify-center items-center relative">
       <GL hovering={hovering} />
 
-      <div className="pb-16 mt-auto text-center relative">
+      <div className="text-center relative z-10">
         <Pill 
           className="mb-6"
           onMouseEnter={() => setHovering(true)}
@@ -28,20 +28,31 @@ export function Hero() {
           DomaLens
         </h1>
         <p 
-          className="font-mono text-sm sm:text-base text-foreground/60 text-balance mt-8 max-w-[440px] mx-auto"
+          className="font-mono text-sm sm:text-base text-foreground/60 text-balance mt-10 max-w-[440px] mx-auto"
           onMouseEnter={() => setHovering(true)}
           onMouseLeave={() => setHovering(false)}
         >
           Where domain traits meet market intelligence.
         </p>
-
-        <Link className="contents max-sm:hidden" href="/dashboard">
-          <Button
-            className="mt-14"
+        
+        <div className="mt-6 max-w-[520px] mx-auto">
+          <p 
+            className="font-mono text-xs sm:text-sm text-foreground/80 text-balance leading-relaxed"
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
           >
-            Dashboard
+            Stay Ahead of the curve, track domain , and make data-driven decisions 
+            with our comprehensive suite of AI-powered tools and bots.
+          </p>
+        </div>
+
+        <Link className="contents max-sm:hidden" href="/dashboard">
+          <Button
+            className="mt-12 rounded-2xl px-6 py-4"
+            onMouseEnter={() => setHovering(true)}
+            onMouseLeave={() => setHovering(false)}
+          >
+            Access Dashboard
           </Button>
         </Link>
       </div>
