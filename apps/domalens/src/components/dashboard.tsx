@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useChat } from '@ai-sdk/react'
 import { Card } from "@/src/components/ui/card"
 import { Button } from "@/src/components/ui/button"
@@ -23,8 +23,10 @@ import {
     X,
     User,
     ChevronRight,
+    RefreshCw,
 } from "lucide-react"
 import { Leva } from "leva"
+import { useTokenizedDomains } from "../hooks/useTokenizedDomains"
 
 interface CRMDashboardProps {
   userId?: string;
@@ -45,6 +47,14 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
     ])
     const [newDomain, setNewDomain] = useState('')
     const [isSubscribing, setIsSubscribing] = useState(false)
+    
+    // Use the custom hook for tokenized domains
+    const { tokenizedNames, isLoading: isLoadingNames, fetchTokenizedNames } = useTokenizedDomains()
+
+    // Fetch tokenized names on component mount
+    useEffect(() => {
+        fetchTokenizedNames();
+    }, [fetchTokenizedNames]);
 
     // Handle domain subscription
     const handleSubscribeDomain = async (domain: string) => {
@@ -90,6 +100,7 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
             setIsSubscribing(false)
         }
     }
+
 
 
     return (
@@ -208,39 +219,62 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
 
                         <Card className="col-span-12 lg:col-span-8 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-foreground">Top Performing Domains</h3>
-                                <div className="flex gap-2">
-                                    <Button size="sm" variant="ghost" className="text-muted-foreground hover:bg-white/10">
-                                        <Filter className="mr-2 h-4 w-4" />
-                                        Filter
-                                    </Button>
-                                    <Button size="sm" variant="ghost" className="text-muted-foreground hover:bg-white/10">
-                                        <Download className="mr-2 h-4 w-4" />
-                                        Export
-                                    </Button>
-                                </div>
+                                <h3 className="text-xl font-semibold text-foreground">Tokenized Domains</h3>
+                                <Button 
+                                    size="sm" 
+                                    variant="ghost" 
+                                    className="text-muted-foreground hover:bg-white/10"
+                                    onClick={fetchTokenizedNames}
+                                    disabled={isLoadingNames}
+                                >
+                                    <RefreshCw className={`mr-2 h-4 w-4 ${isLoadingNames ? 'animate-spin' : ''}`} />
+                                    Refresh
+                                </Button>
                             </div>
                             <div className="rounded-xl border border-border/30 overflow-hidden">
                                 <div className="grid grid-cols-4 gap-0 bg-white/5 px-4 py-2 text-muted-foreground text-sm">
                                     <div>Domain</div>
-                                    <div>Floor</div>
-                                    <div>7d ROI</div>
-                                    <div>Volume</div>
+                                    <div>Tokenized</div>
+                                    <div>Expires</div>
+                                    <div>Status</div>
                                 </div>
                                 <div className="divide-y divide-border/30">
-                                    {[
-                                        { domain: "alpha.io", floor: "$42,000", roi: "+12.4%", vol: "$320K" },
-                                        { domain: "quantum.dev", floor: "$88,000", roi: "+9.8%", vol: "$590K" },
-                                        { domain: "brand.xyz", floor: "$36,000", roi: "+7.1%", vol: "$210K" },
-                                        { domain: "meta.app", floor: "$22,500", roi: "+5.6%", vol: "$130K" },
-                                    ].map((d, idx) => (
-                                        <div key={idx} className="grid grid-cols-4 gap-0 px-4 py-3 text-foreground">
-                                            <div className="font-medium">{d.domain}</div>
-                                            <div className="text-muted-foreground">{d.floor}</div>
-                                            <div className="text-green-400">{d.roi}</div>
-                                            <div className="text-muted-foreground">{d.vol}</div>
+                                    {isLoadingNames ? (
+                                        <div className="px-4 py-8 text-center text-muted-foreground">
+                                            Loading tokenized domains...
                                         </div>
-                                    ))}
+                                    ) : tokenizedNames.length > 0 ? (
+                                        tokenizedNames.slice(0, 10).map((domain, idx) => {
+                                            const tokenizedDate = new Date(domain.tokenizedAt);
+                                            const expiresDate = new Date(domain.expiresAt);
+                                            const isExpired = expiresDate < new Date();
+                                            const daysUntilExpiry = Math.ceil((expiresDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+                                            
+                                            return (
+                                                <div key={idx} className="grid grid-cols-4 gap-0 px-4 py-3 text-foreground">
+                                                    <div className="font-medium">{domain.name}</div>
+                                                    <div className="text-muted-foreground">
+                                                        {tokenizedDate.toLocaleDateString()}
+                                                    </div>
+                                                    <div className={`${isExpired ? 'text-red-400' : daysUntilExpiry < 30 ? 'text-yellow-400' : 'text-muted-foreground'}`}>
+                                                        {isExpired ? 'Expired' : `${daysUntilExpiry}d left`}
+                                                    </div>
+                                                    <div>
+                                                        <Badge 
+                                                            variant={isExpired ? "destructive" : daysUntilExpiry < 30 ? "secondary" : "default"}
+                                                            className="text-xs"
+                                                        >
+                                                            {isExpired ? 'Expired' : daysUntilExpiry < 30 ? 'Expiring Soon' : 'Active'}
+                                                        </Badge>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    ) : (
+                                        <div className="px-4 py-8 text-center text-muted-foreground">
+                                            No tokenized domains found
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </Card>

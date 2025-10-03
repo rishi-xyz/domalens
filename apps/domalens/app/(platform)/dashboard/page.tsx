@@ -8,6 +8,7 @@ import { Input } from "@/src/components/ui/input";
 import { Card } from "@/src/components/ui/card";
 import { Badge } from "@/src/components/ui/badge";
 import { Search, ArrowRight, ExternalLink } from "lucide-react";
+import { Leva } from "leva";
 
 export default function DashboardAccess() {
   const [userId, setUserId] = useState("");
@@ -43,6 +44,7 @@ export default function DashboardAccess() {
   return (
     <div className="flex flex-col h-svh justify-center items-center relative">
       <GL hovering={hovering} />
+      <Leva hidden />
 
       <div className="text-center relative z-10 max-w-md w-full mx-4">
         <Card className="p-8 bg-background/80 backdrop-blur-sm border-border/50">

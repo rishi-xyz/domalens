@@ -41,3 +41,9 @@ export interface MarketDepth {
     }>;
     lastUpdated: number;
 }
+
+export interface TokenizedName {
+    name: string;
+    expiresAt: string;
+    tokenizedAt: string;
+}
