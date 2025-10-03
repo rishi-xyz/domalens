@@ -147,7 +147,7 @@ const config = {
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": "../../.env",
+    "rootEnvPath": null,
     "schemaEnvPath": "../../.env"
   },
   "relativePath": "..",
@@ -166,8 +166,8 @@ const config = {
       }
     }
   },
-  "inlineSchema": "// This is your Prisma schema file,\n// learn more about it in the docs: https://pris.ly/d/prisma-schema\n\n// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?\n// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init\n\ngenerator client {\n  provider = \"prisma-client-js\"\n  output   = \"./generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Subscription {\n  subscriptionId String   @id @default(uuid())\n  chatId         String?\n  domain         String\n  createdAt      DateTime @default(now())\n}\n",
-  "inlineSchemaHash": "04205a37cf772bfc932f3ff76c76a2eee83f0672f77d6eb323a0f16016499b4a",
+  "inlineSchema": "generator client {\n  provider = \"prisma-client-js\"\n  output   = \"./generated\"\n}\n\ndatasource db {\n  provider = \"postgresql\"\n  url      = env(\"DATABASE_URL\")\n}\n\nmodel Subscription {\n  subscriptionId String   @id @default(uuid())\n  chatId         String?\n  domain         String\n  createdAt      DateTime @default(now())\n}\n",
+  "inlineSchemaHash": "81afef4c7cb977108d12ca712db0ecc569db7ed40716df08a9d75c80683ff3d4",
   "copyEngine": true
 }
 config.dirname = '/'

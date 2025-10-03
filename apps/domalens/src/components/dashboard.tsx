@@ -6,6 +6,7 @@ import { Card } from "@/src/components/ui/card"
 import { Button } from "@/src/components/ui/button"
 import { Input } from "@/src/components/ui/input"
 import { Badge } from "@/src/components/ui/badge"
+import { useToast } from "./ui/toast-provider"
 import { GL } from "./gl"
 import {
     TrendingUp,
@@ -40,13 +41,15 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
     const [input, setInput] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const { messages, sendMessage } = useChat()
+    const { showToast } = useToast()
     
     // Domain subscription state
-    const [subscribedDomains, setSubscribedDomains] = useState([
-        { id: 1, domain: "alpha.io", status: "active", subscribedAt: "2024-01-15" },
-        { id: 2, domain: "quantum.dev", status: "active", subscribedAt: "2024-01-20" },
-        { id: 3, domain: "brand.xyz", status: "active", subscribedAt: "2024-01-25" },
-    ])
+    const [subscribedDomains, setSubscribedDomains] = useState<Array<{
+        id: string;
+        domain: string;
+        status: string;
+        subscribedAt: string;
+    }>>([])
     const [newDomain, setNewDomain] = useState('')
     const [isSubscribing, setIsSubscribing] = useState(false)
     
@@ -73,6 +76,41 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
         fetchTokenizedNames();
     }, [fetchTokenizedNames]);
 
+    // Fetch existing subscriptions on component mount
+    const fetchSubscriptions = async () => {
+        try {
+            const response = await fetch(`/api/subscriptions?userId=${userId || 'default'}`);
+            if (response.ok) {
+                const data = await response.json();
+                const formattedSubscriptions = data.subscriptions.map((sub: any) => ({
+                    id: sub.subscriptionId,
+                    domain: sub.domain,
+                    status: 'active',
+                    subscribedAt: new Date(sub.createdAt).toISOString().split('T')[0]
+                }));
+                setSubscribedDomains(formattedSubscriptions);
+            } else {
+                const errorData = await response.json();
+                showToast({
+                    title: "Failed to Load Subscriptions",
+                    description: errorData.error || 'Could not load your subscriptions',
+                    variant: "destructive"
+                });
+            }
+        } catch (error) {
+            console.error('Error fetching subscriptions:', error);
+            showToast({
+                title: "Connection Error",
+                description: "Database connection failed. Please try again later.",
+                variant: "destructive"
+            });
+        }
+    };
+
+    useEffect(() => {
+        fetchSubscriptions();
+    }, []);
+
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -93,19 +131,27 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
     // Handle domain subscription
     const handleSubscribeDomain = async (domain: string) => {
         if (subscribedDomains.length >= 5) {
-            alert('Maximum 5 domain subscriptions allowed')
+            showToast({
+                title: "Subscription Limit Reached",
+                description: "Maximum 5 domain subscriptions allowed",
+                variant: "destructive"
+            })
             return
         }
         
         if (subscribedDomains.some(d => d.domain === domain)) {
-            alert('Domain already subscribed')
+            showToast({
+                title: "Already Subscribed",
+                description: "You are already subscribed to this domain",
+                variant: "destructive"
+            })
             return
         }
 
         setIsSubscribing(true)
         try {
-            // Call backend API
-            const response = await fetch('message-send/api/v1', {
+            // Call the new subscriptions API
+            const response = await fetch('/api/subscriptions', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -115,10 +161,9 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
             
             if (response.ok) {
                 const result = await response.json()
-                const newId = result.id || Date.now() // Use returned ID or fallback
                 
                 setSubscribedDomains(prev => [...prev, {
-                    id: newId,
+                    id: result.subscription.subscriptionId,
                     domain,
                     status: 'active',
                     subscribedAt: new Date().toISOString().split('T')[0]
@@ -126,13 +171,26 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                 setNewDomain('')
                 setSelectedDomain(null)
                 // Show success message
-                alert(`Successfully subscribed to ${domain}!`)
+                showToast({
+                    title: "Subscription Successful",
+                    description: `Successfully subscribed to ${domain}!`,
+                    variant: "success"
+                })
             } else {
-                alert('Failed to subscribe domain')
+                const errorData = await response.json()
+                showToast({
+                    title: "Subscription Failed",
+                    description: errorData.error || 'Failed to subscribe domain',
+                    variant: "destructive"
+                })
             }
         } catch (error) {
             console.error('Subscription error:', error)
-            alert('Error subscribing domain')
+            showToast({
+                title: "Connection Error",
+                description: "Database connection failed. Please try again later.",
+                variant: "destructive"
+            })
         } finally {
             setIsSubscribing(false)
         }
@@ -481,7 +539,7 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                                                                 if (!isAlreadySubscribed) {
                                                                     // Add to subscribed domains
                                                                     const newSubscription = {
-                                                                        id: Date.now(),
+                                                                        id: Date.now().toString(),
                                                                         domain: domain.name,
                                                                         status: "active" as const,
                                                                         subscribedAt: new Date().toISOString().split('T')[0]
