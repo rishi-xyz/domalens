@@ -197,7 +197,7 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
 
                     <div className="grid grid-cols-12 gap-6 mb-6">
                         {/* Domain Management Forms */}
-                        <Card className="col-span-12 lg:col-span-8 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6 relative z-10">
+                        <Card className="col-span-12 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6 relative z-10">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-xl font-semibold text-foreground">Domain Management</h3>
                                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -381,23 +381,12 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                             )}
                         </Card>
 
-                        {/* Subscription Stats */}
-                        <Card className="col-span-12 lg:col-span-4 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
-                            <div className="text-center">
-                                <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary/20 border border-primary/30 mx-auto mb-4">
-                                    <Briefcase className="h-6 w-6 text-primary" />
-                                </div>
-                                <h3 className="text-2xl font-bold text-foreground mb-1">{subscribedDomains.length}</h3>
-                                <p className="text-muted-foreground text-sm mb-2">Subscribed Domains</p>
-                                <p className="text-primary text-sm font-medium">Active monitoring</p>
-                            </div>
-                        </Card>
 
                     </div>
 
                     <div className="grid grid-cols-12 gap-6">
                         {/* Subscribed Domains */}
-                        <Card className="col-span-12 lg:col-span-4 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                        <Card className="col-span-12 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-xl font-semibold text-foreground">Subscribed Domains</h3>
                                 <Badge className="bg-primary/20 text-primary border-primary/30">
@@ -433,7 +422,7 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                             </div>
                         </Card>
 
-                        <Card className="col-span-12 lg:col-span-8 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                        <Card className="col-span-12 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-xl font-semibold text-foreground">Tokenized Domains</h3>
                                 <Button 
@@ -448,11 +437,12 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                                 </Button>
                             </div>
                             <div className="rounded-xl border border-border/30 overflow-hidden">
-                                <div className="grid grid-cols-4 gap-0 bg-white/5 px-4 py-2 text-muted-foreground text-sm">
+                                <div className="grid grid-cols-5 gap-0 bg-white/5 px-4 py-2 text-muted-foreground text-sm">
                                     <div>Domain</div>
                                     <div>Tokenized</div>
                                     <div>Expires</div>
                                     <div>Status</div>
+                                    <div>Action</div>
                                 </div>
                                 <div className="divide-y divide-border/30">
                                     {isLoadingNames ? (
@@ -467,7 +457,7 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                                             const daysUntilExpiry = Math.ceil((expiresDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
                                             
                                             return (
-                                                <div key={idx} className="grid grid-cols-4 gap-0 px-4 py-3 text-foreground">
+                                                <div key={idx} className="grid grid-cols-5 gap-0 px-4 py-3 text-foreground">
                                                     <div className="font-medium">{domain.name}</div>
                                                     <div className="text-muted-foreground">
                                                         {tokenizedDate.toLocaleDateString()}
@@ -483,6 +473,28 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                                                             {isExpired ? 'Expired' : daysUntilExpiry < 30 ? 'Expiring Soon' : 'Active'}
                                                         </Badge>
                                                     </div>
+                                                    <div>
+                                                        <Button
+                                                            onClick={() => {
+                                                                // Check if domain is already subscribed
+                                                                const isAlreadySubscribed = subscribedDomains.some(sub => sub.domain === domain.name);
+                                                                if (!isAlreadySubscribed) {
+                                                                    // Add to subscribed domains
+                                                                    const newSubscription = {
+                                                                        id: Date.now(),
+                                                                        domain: domain.name,
+                                                                        status: "active" as const,
+                                                                        subscribedAt: new Date().toISOString().split('T')[0]
+                                                                    };
+                                                                    setSubscribedDomains(prev => [...prev, newSubscription]);
+                                                                }
+                                                            }}
+                                                            disabled={subscribedDomains.some(sub => sub.domain === domain.name)}
+                                                            className="bg-primary hover:bg-primary/80 text-primary-foreground border-0 px-4 py-2 h-auto text-sm"
+                                                        >
+                                                            {subscribedDomains.some(sub => sub.domain === domain.name) ? 'Already Subscribed' : 'Subscribe'}
+                                                        </Button>
+                                                    </div>
                                                 </div>
                                             );
                                         })
@@ -497,41 +509,6 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
 
 
 
-                        <Card className="col-span-12 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-foreground">Recent Activity</h3>
-                                <TrendingUp className="h-5 w-5 text-muted-foreground" />
-                            </div>
-                            <div className="space-y-4">
-                                {[
-                                    { domain: "alpha.io", price: "$48,000", time: "2h ago", type: "sale", change: "+12.4%" },
-                                    { domain: "brand.xyz", price: "$32,500", time: "6h ago", type: "sale", change: "+7.1%" },
-                                    { domain: "quantum.dev", price: "$120,000", time: "1d ago", type: "sale", change: "+9.8%" },
-                                    { domain: "meta.app", price: "$22,500", time: "2d ago", type: "sale", change: "+5.6%" },
-                                    { domain: "crypto.eth", price: "$85,000", time: "3d ago", type: "sale", change: "+15.2%" },
-                                ].map((ev, i) => (
-                                    <div key={i} className="flex items-start gap-3 p-3 bg-white/5 rounded-xl border border-border/20 hover:bg-white/10 transition-colors">
-                                        <div className="mt-1 w-2 h-2 rounded-full bg-green-400" />
-                                        <div className="flex-1">
-                                            <div className="flex items-center justify-between mb-1">
-                                                <p className="text-foreground text-sm font-semibold">{ev.domain}</p>
-                                                <span className="text-green-400 text-xs font-medium">{ev.change}</span>
-                                            </div>
-                                            <p className="text-foreground text-sm">
-                                                Sold for <span className="font-semibold">{ev.price}</span>
-                                            </p>
-                                            <p className="text-muted-foreground text-xs">{ev.time}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="mt-4 pt-4 border-t border-border/20">
-                                <Button variant="ghost" className="w-full text-muted-foreground hover:text-foreground hover:bg-white/10">
-                                    View All Activity
-                                    <ChevronRight className="ml-2 h-4 w-4" />
-                                </Button>
-                            </div>
-                        </Card>
                     </div>
                 </div>
             </div>
