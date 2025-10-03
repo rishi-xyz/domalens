@@ -24,6 +24,8 @@ import {
     User,
     ChevronRight,
     RefreshCw,
+    Calendar,
+    Clock,
 } from "lucide-react"
 import { Leva } from "leva"
 import { useTokenizedDomains } from "../hooks/useTokenizedDomains"
@@ -48,6 +50,21 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
     const [newDomain, setNewDomain] = useState('')
     const [isSubscribing, setIsSubscribing] = useState(false)
     
+    // Domain search state
+    const [searchTerm, setSearchTerm] = useState('')
+    const [searchResults, setSearchResults] = useState<Array<{
+        name: string;
+        expiresAt: string;
+        tokenizedAt: string;
+    }>>([])
+    const [isSearching, setIsSearching] = useState(false)
+    const [showSearchDropdown, setShowSearchDropdown] = useState(false)
+    const [selectedDomain, setSelectedDomain] = useState<{
+        name: string;
+        expiresAt: string;
+        tokenizedAt: string;
+    } | null>(null)
+    
     // Use the custom hook for tokenized domains
     const { tokenizedNames, isLoading: isLoadingNames, fetchTokenizedNames } = useTokenizedDomains()
 
@@ -55,6 +72,23 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
     useEffect(() => {
         fetchTokenizedNames();
     }, [fetchTokenizedNames]);
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (showSearchDropdown) {
+                const target = event.target as Element;
+                if (!target.closest('.search-dropdown-container')) {
+                    setShowSearchDropdown(false);
+                }
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [showSearchDropdown]);
 
     // Handle domain subscription
     const handleSubscribeDomain = async (domain: string) => {
@@ -90,6 +124,9 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                     subscribedAt: new Date().toISOString().split('T')[0]
                 }])
                 setNewDomain('')
+                setSelectedDomain(null)
+                // Show success message
+                alert(`Successfully subscribed to ${domain}!`)
             } else {
                 alert('Failed to subscribe domain')
             }
@@ -98,6 +135,32 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
             alert('Error subscribing domain')
         } finally {
             setIsSubscribing(false)
+        }
+    }
+
+    // Handle domain search
+    const handleSearchDomains = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!searchTerm.trim()) return
+
+        setIsSearching(true)
+        setShowSearchDropdown(true)
+        
+        try {
+            const response = await fetch(`/api/search-domains?name=${encodeURIComponent(searchTerm)}&take=10`)
+            const data = await response.json()
+            
+            if (response.ok) {
+                setSearchResults(data.domains || [])
+            } else {
+                console.error('Error searching domains:', data.error)
+                setSearchResults([])
+            }
+        } catch (error) {
+            console.error('Error searching domains:', error)
+            setSearchResults([])
+        } finally {
+            setIsSearching(false)
         }
     }
 
@@ -118,7 +181,7 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                                     <Cpu className="h-5 w-5 text-primary" />
                                 </div>
                                 <div>
-                                    <h2 className="text-xl font-bold text-foreground font-sentient">Domains Subscription Dashboard</h2>
+                                    <h2 className="text-xl font-bold text-foreground font-sentient">Domain Management Dashboard</h2>
                                 </div>
                             </div>
                             {userId && (
@@ -133,36 +196,189 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                     </Card>
 
                     <div className="grid grid-cols-12 gap-6 mb-6">
-                        {/* Domain Subscription Form */}
-                        <Card className="col-span-12 lg:col-span-8 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
+                        {/* Domain Management Forms */}
+                        <Card className="col-span-12 lg:col-span-8 backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6 relative z-10">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-xl font-semibold text-foreground">Subscribe to Domain</h3>
+                                <h3 className="text-xl font-semibold text-foreground">Domain Management</h3>
                                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <span>{subscribedDomains.length}/5</span>
-                                    <span>domains</span>
+                                    <Search className="w-4 h-4" />
+                                    <span>Search & Subscribe</span>
                                 </div>
                             </div>
-                            <div className="space-y-4">
+                            
+                            {/* Search Form */}
+                            <div className="mb-6">
+                                <h4 className="text-sm font-medium text-foreground/80 mb-2">Search Domains</h4>
+                                <form onSubmit={handleSearchDomains} className="relative search-dropdown-container z-10">
                                 <div className="flex gap-3">
+                                        <div className="flex-1 relative">
                                     <Input
-                                        value={newDomain}
-                                        onChange={(e) => setNewDomain(e.target.value)}
-                                        placeholder="Enter domain name (e.g., example.com)"
-                                        className="flex-1 bg-white/10 border border-white/20 rounded-xl text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:bg-white/20"
-                                        disabled={isSubscribing || subscribedDomains.length >= 5}
-                                    />
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                                placeholder="Enter domain name to search (e.g., example.com)"
+                                                className="w-full bg-white/10 border border-white/20 rounded-xl text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:bg-white/20"
+                                                disabled={isSearching}
+                                            />
+                                            {/* Search Results Dropdown */}
+                                            {showSearchDropdown && (
+                                                <div className="absolute top-full left-0 right-0 mt-2 bg-black/90 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl z-[9999] max-h-60 overflow-y-auto search-dropdown-container">
+                                                    {isSearching ? (
+                                                        <div className="p-4 text-center text-muted-foreground">
+                                                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
+                                                            Searching domains...
+                                                        </div>
+                                                    ) : searchResults.length > 0 ? (
+                                                        <div className="py-2">
+                                                            {searchResults.map((domain, index) => {
+                                                                const tokenizedDate = new Date(domain.tokenizedAt);
+                                                                const expiresDate = new Date(domain.expiresAt);
+                                                                const isExpired = expiresDate < new Date();
+                                                                const daysUntilExpiry = Math.ceil((expiresDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+                                                                
+                                                                return (
+                                                                    <div
+                                                                        key={index}
+                                                                        className="flex items-center justify-between p-3 hover:bg-white/20 transition-colors cursor-pointer"
+                                                                        onClick={() => {
+                                                                            setSelectedDomain(domain);
+                                                                            setSearchTerm('');
+                                                                            setShowSearchDropdown(false);
+                                                                        }}
+                                                                    >
+                                                                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                                                                            <div className={`w-2 h-2 rounded-full ${isExpired ? 'bg-red-400' : daysUntilExpiry < 30 ? 'bg-yellow-400' : 'bg-green-400'}`} />
+                                                                            <div className="flex-1 min-w-0">
+                                                                                <p className="text-foreground font-medium text-sm truncate">{domain.name}</p>
+                                                                                <p className="text-muted-foreground text-xs">
+                                                                                    Tokenized: {tokenizedDate.toLocaleDateString()}
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="text-right">
+                                                                            <Badge 
+                                                                                variant={isExpired ? "destructive" : daysUntilExpiry < 30 ? "secondary" : "default"}
+                                                                                className="text-xs"
+                                                                            >
+                                                                                {isExpired ? 'Expired' : daysUntilExpiry < 30 ? 'Expiring Soon' : 'Active'}
+                                                                            </Badge>
+                                                                        </div>
+                                                                    </div>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="p-4 text-center text-muted-foreground">
+                                                            <Search className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                                                            No domains found
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
                                     <Button
-                                        onClick={() => handleSubscribeDomain(newDomain)}
-                                        disabled={!newDomain.trim() || isSubscribing || subscribedDomains.length >= 5}
+                                            type="submit"
+                                            disabled={!searchTerm.trim() || isSearching}
                                         className="bg-primary hover:bg-primary/80 text-primary-foreground border-0 px-6"
                                     >
-                                        {isSubscribing ? 'Subscribing...' : 'Subscribe'}
+                                            {isSearching ? 'Searching...' : 'Search'}
                                     </Button>
                                 </div>
-                                {subscribedDomains.length >= 5 && (
-                                    <p className="text-yellow-400 text-sm">Maximum 5 domain subscriptions reached</p>
-                                )}
+                                </form>
                             </div>
+
+                            {/* Domain Information Display - Only show when domain is selected */}
+                            {selectedDomain && (
+                                <div className="animate-in slide-in-from-top-2 duration-300">
+                                    <h4 className="text-sm font-medium text-foreground/80 mb-2">Domain Information</h4>
+                                    <div className="bg-white/5 border border-white/20 rounded-xl p-4">
+                                        <div className="flex items-start gap-4">
+                                            {/* Subscribe Button */}
+                                            <Button
+                                                onClick={() => handleSubscribeDomain(selectedDomain.name)}
+                                                disabled={isSubscribing || subscribedDomains.length >= 5 || subscribedDomains.some(d => d.domain === selectedDomain.name)}
+                                                className="bg-primary hover:bg-primary/80 text-primary-foreground border-0 px-4 py-2 h-auto"
+                                            >
+                                                {isSubscribing ? 'Subscribing...' : 
+                                                 subscribedDomains.some(d => d.domain === selectedDomain.name) ? 'Already Subscribed' : 'Subscribe'}
+                                            </Button>
+                                            
+                                            {/* Domain Details */}
+                                            <div className="flex-1">
+                                                <div className="flex items-center justify-between mb-3">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className={`w-3 h-3 rounded-full ${
+                                                            new Date(selectedDomain.expiresAt) < new Date() ? 'bg-red-400' : 
+                                                            Math.ceil((new Date(selectedDomain.expiresAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) < 30 ? 'bg-yellow-400' : 'bg-green-400'
+                                                        }`} />
+                                                        <h5 className="text-lg font-semibold text-foreground">{selectedDomain.name}</h5>
+                                                        <Badge 
+                                                            variant={
+                                                                new Date(selectedDomain.expiresAt) < new Date() ? "destructive" : 
+                                                                Math.ceil((new Date(selectedDomain.expiresAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) < 30 ? "secondary" : "default"
+                                                            }
+                                                            className="text-xs"
+                                                        >
+                                                            {new Date(selectedDomain.expiresAt) < new Date() ? 'Expired' : 
+                                                             Math.ceil((new Date(selectedDomain.expiresAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) < 30 ? 'Expiring Soon' : 'Active'}
+                                                        </Badge>
+                                                    </div>
+                                                    <Button
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        onClick={() => setSelectedDomain(null)}
+                                                        className="text-muted-foreground hover:text-foreground hover:bg-white/10"
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                                
+                                                <div className="grid grid-cols-2 gap-4 text-sm">
+                                                    <div className="flex items-center gap-2">
+                                                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                                                        <div>
+                                                            <p className="text-muted-foreground mb-1">Tokenized Date</p>
+                                                            <p className="text-foreground font-medium">
+                                                                {new Date(selectedDomain.tokenizedAt).toLocaleDateString()}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Calendar className="h-4 w-4 text-muted-foreground" />
+                                                        <div>
+                                                            <p className="text-muted-foreground mb-1">Expiration Date</p>
+                                                            <p className="text-foreground font-medium">
+                                                                {new Date(selectedDomain.expiresAt).toLocaleDateString()}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Clock className="h-4 w-4 text-muted-foreground" />
+                                                        <div>
+                                                            <p className="text-muted-foreground mb-1">Days Remaining</p>
+                                                            <p className={`font-medium ${
+                                                                new Date(selectedDomain.expiresAt) < new Date() ? 'text-red-400' : 
+                                                                Math.ceil((new Date(selectedDomain.expiresAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) < 30 ? 'text-yellow-400' : 'text-foreground'
+                                                            }`}>
+                                                                {new Date(selectedDomain.expiresAt) < new Date() ? 'Expired' : 
+                                                                 `${Math.ceil((new Date(selectedDomain.expiresAt).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days left`}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Briefcase className="h-4 w-4 text-muted-foreground" />
+                                                        <div>
+                                                            <p className="text-muted-foreground mb-1">Status</p>
+                                                            <p className="text-foreground font-medium">
+                                                                {subscribedDomains.some(d => d.domain === selectedDomain.name) ? 'Subscribed' : 'Available'}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                         </Card>
 
                         {/* Subscription Stats */}
