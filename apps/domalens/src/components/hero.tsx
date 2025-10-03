@@ -7,7 +7,7 @@ import { Button } from "./ui/button";
 import { useState } from "react";
 
 export function Hero() {
-  const [hovering, setHovering] = useState(false);
+  const [hovering, setHovering] = useState<boolean>(false);
   return (
     <div className="flex flex-col h-svh justify-center items-center relative">
       <GL hovering={hovering} />

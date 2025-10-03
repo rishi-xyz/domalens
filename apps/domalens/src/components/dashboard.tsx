@@ -26,7 +26,11 @@ import {
 } from "lucide-react"
 import { Leva } from "leva"
 
-export function CRMDashboard() {
+interface CRMDashboardProps {
+  userId?: string;
+}
+
+export function CRMDashboard({ userId }: CRMDashboardProps) {
     // Left sidebar is now always visible and non-collapsible
     const [isChatOpen, setIsChatOpen] = useState(false)
     const [input, setInput] = useState('')
@@ -97,7 +101,7 @@ export function CRMDashboard() {
             <div className="relative z-10 p-6 h-screen overflow-y-auto scrollbar-hide">
                 <div className="space-y-6">
                     <Card className="backdrop-blur-xl bg-white/5 border border-white/20 rounded-3xl p-6">
-                        <div className="flex items-center justify-center">
+                        <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
                                 <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/20 border border-primary/30">
                                     <Cpu className="h-5 w-5 text-primary" />
@@ -106,6 +110,14 @@ export function CRMDashboard() {
                                     <h2 className="text-xl font-bold text-foreground font-sentient">Domains Subscription Dashboard</h2>
                                 </div>
                             </div>
+                            {userId && (
+                                <div className="flex items-center gap-2">
+                                    <Badge variant="outline" className="text-xs">
+                                        <User className="w-3 h-3 mr-1" />
+                                        {userId}
+                                    </Badge>
+                                </div>
+                            )}
                         </div>
                     </Card>
 
