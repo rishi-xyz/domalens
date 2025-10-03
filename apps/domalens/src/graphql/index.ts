@@ -1,5 +1,5 @@
 import { GraphQLClient, gql } from "graphql-request";
-import { DomainListing, DomainSale, WhaleTransaction, TokenizedName } from "./types";
+import { TokenizedName } from "./types";
 
 export class SubgraphService {
   private client: GraphQLClient;
@@ -26,8 +26,8 @@ export class SubgraphService {
 }`;
 
     try {
-      const data: any = await this.client.request(query, { skip, take });
-      const tokenizedNames = data.names.items.map((item: any) => ({
+      const data: { names: { items: Array<{ name: string; expiresAt: string; tokenizedAt: string }> } } = await this.client.request(query, { skip, take });
+      const tokenizedNames = data.names.items.map((item) => ({
         name: item.name,
         expiresAt: item.expiresAt,
         tokenizedAt: item.tokenizedAt,
@@ -52,8 +52,8 @@ export class SubgraphService {
 }
     `;
     try {
-      const data: any = await this.client.request(query, { skip, take, name });
-      const tokenizedNames = data.names.items.map((item: any) => ({
+      const data: { names: { items: Array<{ name: string; expiresAt: string; tokenizedAt: string }> } } = await this.client.request(query, { skip, take, name });
+      const tokenizedNames = data.names.items.map((item) => ({
         name: item.name,
         expiresAt: item.expiresAt,
         tokenizedAt: item.tokenizedAt,

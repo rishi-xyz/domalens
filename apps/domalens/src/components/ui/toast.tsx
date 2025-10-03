@@ -8,6 +8,7 @@ export interface ToastProps {
   variant?: "default" | "destructive" | "success"
   duration?: number
   onClose?: () => void
+  className?: string
 }
 
 const Toast = React.forwardRef<HTMLDivElement, ToastProps>(

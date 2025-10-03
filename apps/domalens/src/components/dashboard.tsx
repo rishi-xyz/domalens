@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useChat } from '@ai-sdk/react'
 import { Card } from "@/src/components/ui/card"
 import { Button } from "@/src/components/ui/button"
@@ -9,21 +9,13 @@ import { Badge } from "@/src/components/ui/badge"
 import { useToast } from "./ui/toast-provider"
 import { GL } from "./gl"
 import {
-    TrendingUp,
     Search,
-    Settings,
-    Filter,
-    Download,
-    BarChart3,
     Briefcase,
     Cpu,
     Bot,
-    ArrowUp,
-    MessageCircle,
     Send,
     X,
     User,
-    ChevronRight,
     RefreshCw,
     Calendar,
     Clock,
@@ -50,7 +42,6 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
         status: string;
         subscribedAt: string;
     }>>([])
-    const [newDomain, setNewDomain] = useState('')
     const [isSubscribing, setIsSubscribing] = useState(false)
     
     // Domain search state
@@ -77,12 +68,12 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
     }, [fetchTokenizedNames]);
 
     // Fetch existing subscriptions on component mount
-    const fetchSubscriptions = async () => {
+    const fetchSubscriptions = useCallback(async () => {
         try {
             const response = await fetch(`/api/subscriptions?userId=${userId || 'default'}`);
             if (response.ok) {
                 const data = await response.json();
-                const formattedSubscriptions = data.subscriptions.map((sub: any) => ({
+                const formattedSubscriptions = data.subscriptions.map((sub: { subscriptionId: string; domain: string; createdAt: string }) => ({
                     id: sub.subscriptionId,
                     domain: sub.domain,
                     status: 'active',
@@ -105,11 +96,11 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                 variant: "destructive"
             });
         }
-    };
+    }, [userId, showToast]);
 
     useEffect(() => {
         fetchSubscriptions();
-    }, []);
+    }, [fetchSubscriptions]);
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -168,7 +159,6 @@ export function CRMDashboard({ userId }: CRMDashboardProps) {
                     status: 'active',
                     subscribedAt: new Date().toISOString().split('T')[0]
                 }])
-                setNewDomain('')
                 setSelectedDomain(null)
                 // Show success message
                 showToast({

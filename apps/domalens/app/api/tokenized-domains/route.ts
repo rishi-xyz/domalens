@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { SubgraphService } from '../../../src/graphql';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     // Use the existing SubgraphService class
     const subgraphService = new SubgraphService();

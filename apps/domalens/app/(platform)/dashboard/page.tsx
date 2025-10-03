@@ -99,7 +99,7 @@ export default function DashboardAccess() {
 
             <div className="pt-4 border-t border-border/30">
               <p className="text-xs text-foreground/50 mb-3">
-                Don't have an account yet?
+                Don&apos;t have an account yet?
               </p>
               <Button
                 variant="outline"
